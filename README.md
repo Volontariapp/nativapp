@@ -1,84 +1,99 @@
-# Volontariapp - Application Mobile (`nativapp`)
+# nativapp
 
-[![React Native](https://img.shields.io/badge/framework-React_Native-blue.svg?logo=react)](https://reactnative.dev/)
-[![Expo](https://img.shields.io/badge/platform-Expo_54-black.svg?logo=expo)](https://expo.dev/)
-[![TypeScript](https://img.shields.io/badge/language-TypeScript_5-blue.svg?logo=typescript)](https://www.typescriptlang.org/)
-[![GitNexus](https://img.shields.io/badge/intelligence-GitNexus-orange.svg)](https://gitnexus.vercel.app/)
+[![React Native](https://img.shields.io/badge/React_Native-0.81-blue.svg?logo=react)](https://reactnative.dev/)
+[![Expo](https://img.shields.io/badge/Expo_SDK-54-black.svg?logo=expo)](https://expo.dev/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.9-blue.svg?logo=typescript)](https://www.typescriptlang.org/)
 
-Bienvenue dans le dépôt `nativapp` ! Il s'agit du client mobile officiel de **Volontariapp**, conçu de A à Z avec React Native et Expo SDK 54. Il offre aux utilisateurs une interface fluide et native pour découvrir, rejoindre et gérer des événements de bénévolat.
+The mobile client of **Volontariapp**, built with React Native 0.81, React 19.1 and Expo SDK 54. Volunteers discover, join and follow volunteering events; organizers create and run them.
 
----
+## Overview
 
-## Hub de Documentation
+- **Features** (screens under `src/screens/`): login, registration and onboarding; home feed; event swipe and explore (map); event detail, live event and check-in; event creation and management hub; posts (creation, my posts); profiles (own and public), badges, ranks and leaderboard; settings; an admin area (dashboard, users, events, system).
+- **Server state**: TanStack React Query 5 (`src/shared/lib/query-client.ts`, hooks under `src/api/`), Axios for HTTP calls to `api-gateway`.
+- **Real time**: Socket.IO client connected to `ws-service` through the gateway (`/api/v1/socket.io`, `src/services/socket.service.ts`).
+- **Navigation**: the Expo Router entry (`app/_layout.tsx`) mounts a hand-written navigator tree in `src/navigation/` (root, auth and main stacks, bottom tabs, admin navigator), built on React Navigation.
+- **Design system**: in-house components under `src/components/` (typography, buttons, inputs, forms, layout, feedback, map, media...) with the theme in `src/shared/themes/`.
+- **Forms**: React Hook Form with Zod schemas. Shared types come from `@volontariapp/contracts` and `@volontariapp/shared`.
 
-Pour garder ce dépôt propre et maintenable, nous avons séparé notre documentation dans des guides dédiés. Veuillez vous référer aux documents suivants pour approfondir des sujets spécifiques :
+## Documentation
 
-### Guides d'Installation
+- [iOS setup guide](./docs/SETUP_IOS.md): building the Dev Client on a physical iPhone and getting past the Developer Mode restrictions of iOS 16+.
+- [Android setup guide](./docs/SETUP_ANDROID.md): configuring `ANDROID_HOME`, preparing an emulator and generating the APK.
+- [Architecture and guidelines](./docs/ARCHITECTURE.md): read before contributing. Covers React Query, React Hook Form + Zod, strict TypeScript rules, theming and Protobuf interoperability.
 
-Que vous compiliez pour iOS ou Android, lisez attentivement les guides d'installation. Ils contiennent des informations cruciales concernant les certificats Apple Developer, les configurations Xcode et l'installation d'Android Studio.
+## Getting started
 
-- [**Guide d'Installation iOS**](./docs/SETUP_IOS.md) - Apprenez à compiler le Dev Client sur un iPhone physique et à contourner les restrictions du Mode Développeur d'iOS 16+.
-- [**Guide d'Installation Android**](./docs/SETUP_ANDROID.md) - Apprenez à configurer `ANDROID_HOME`, à préparer un émulateur et à générer l'APK.
+Prerequisites: Node.js >= 24.14.0, Yarn 4 (Corepack), and the platform tooling described in the setup guides (Xcode or Android Studio). The app uses a custom Dev Client (`expo-dev-client`), not Expo Go.
 
-### Standards d'Ingénierie
-
-Ce dépôt adhère à des règles strictes de niveau entreprise concernant la propreté du code, l'architecture et l'utilisation des outils.
-
-- ️ [**Architecture & Lignes Directrices**](./docs/ARCHITECTURE.md) - Lisez ceci avant de contribuer. Ce document couvre notre utilisation de React Query, React Hook Form + Zod, les règles strictes TypeScript, les thèmes personnalisés, et l'interopérabilité avec les Protobuf.
-
----
-
-## Démarrage Rapide
-
-Si votre environnement local est déjà configuré selon les Guides d'Installation ci-dessus, vous pouvez rapidement lancer le projet.
-
-### 1. Installation
+### 1. Install
 
 ```bash
 yarn install
 ```
 
-### 2. Configuration de l'Environnement
+### 2. Configure the environment
 
-Avant de démarrer l'application, un fichier d'environnement local (`.env`) est requis pour se connecter à l'API backend.
-Le script `setup:env` détectera automatiquement votre adresse IP locale et créera le fichier `.env` avec la bonne URL `API_GATEWAY_URL`.
+The app needs the URL of the backend API. `setup:env` detects your local IP address and writes `API_GATEWAY_URL=http://<your-ip>:3000` into `.env.development`.
 
 ```bash
 yarn setup:env
 ```
 
-### 3. Lancement du Metro Bundler
+`app.config.js` exposes `API_GATEWAY_URL`, `CF_ACCESS_CLIENT_ID` and `CF_ACCESS_CLIENT_SECRET` to the app. With `APP_ENV=production`, these values are read from `.env`. Per-environment defaults live in `config/*.config.json`.
+
+### 3. Start the Metro bundler
 
 ```bash
 yarn start:local
 ```
 
-Une fois le bundler en cours d'exécution, scannez le QR code affiché dans votre terminal avec l'appareil photo de votre téléphone physique pour lancer le Dev Client personnalisé.
+Once the bundler is running, scan the QR code shown in your terminal with your phone's camera to open the custom Dev Client.
 
----
+### Scripts
 
-## Intelligence Artificielle & Diagnostics
+| Script | Command |
+| :--- | :--- |
+| `yarn start:local` / `start:dev` / `start:test` / `start:prod` | `expo start` with `APP_ENV` set to `local`, `development`, `test` or `production` |
+| `yarn ios` / `yarn android` | Native build and run (`expo run:ios`, `expo run:android`) |
+| `yarn web` | Web target (`expo start --web`) |
+| `yarn lint` | ESLint on `src/` |
+| `yarn ts:check` | Type check (`tsc --noEmit`) |
+| `yarn jest` | Unit tests (jest-expo, Testing Library) |
+| `yarn prebuild` | `expo prebuild` |
+| `yarn build:ios` / `yarn build:android` | EAS builds |
+| `yarn doctor` | React Doctor checks |
 
-Ce projet exploite des outils d'IA avancés et des graphes pour maintenir la stabilité et prévenir les régressions.
+## Project structure
 
-### GitNexus
-
-Nous utilisons **GitNexus** pour maintenir un graphe de connaissances en direct du code mobile. **Ne réalisez jamais de refonte majeure (refactoring) sans avoir lancé une analyse d'impact au préalable.**
-
-- Visualisation : `npx gitnexus serve`
-- Analyse d'impact : `npx gitnexus impact <nomDuSymbole>`
-
-### React-Doctor
-
-Nous imposons des tailles de bundle strictes et des règles de linting via **React-Doctor**.
-Avant de commiter vos modifications, exécutez toujours :
-
-```bash
-yarn doctor
+```
+app/                Expo Router entry (_layout.tsx, index.tsx)
+src/
+  api/              API client, endpoints and React Query hooks per domain
+  components/       design system and feature components
+  context/          auth, socket, notification, theme and debug providers
+  hooks/            location, live sharing and other shared hooks
+  navigation/       navigators and stacks
+  screens/          admin, auth, event, main, onboarding, post, debug
+  services/         socket, token, event bus, routing, Nominatim
+  shared/           config, query client, themes, types, utilities
+config/             per-environment configuration
+docs/               setup and architecture guides
+scripts/            setup-env.js
 ```
 
----
+## Quality and tooling
 
-## Licence
+- CI (`.github/workflows/ci.yml`) runs the shared `nativapp-ci` workflow from `ci-tools`: install, lint, unit tests, type check and `expo prebuild`. A separate workflow runs React Doctor.
+- Run `yarn doctor` before committing.
+- GitNexus can build a local code graph (`.gitnexus/`, ignored by Git): `npx gitnexus analyze`, `npx gitnexus impact <symbol>` before changing a shared hook or component, `npx gitnexus serve` to browse it.
 
-Ce projet est sous [licence MIT](LICENSE).
+## Related repositories
+
+- [api-gateway](https://github.com/Volontariapp/api-gateway): REST API used by the app
+- [ws-service](https://github.com/Volontariapp/ws-service): WebSocket notifications
+- [npm-packages](https://github.com/Volontariapp/npm-packages): shared `@volontariapp/*` packages
+- [Volontariapp organization](https://github.com/Volontariapp)
+
+## License
+
+This project is licensed under the [MIT License](LICENSE).
