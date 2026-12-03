@@ -239,14 +239,16 @@ const createStyles = (theme: AppTheme) =>
     },
     swiperContainer: {
       flex: 1,
-      paddingTop: theme.spacing.sm,
-      paddingHorizontal: theme.spacing.sm,
       paddingBottom: 20, // Leave some room at bottom
       zIndex: 1,
     },
     swiperInner: {
       flex: 1,
       backgroundColor: 'transparent',
+      // Le conteneur du Swiper est en `position: absolute` : le padding de son parent est ignoré,
+      // seules ses marges décollent les cartes des bords de l'écran et de l'en-tête.
+      marginTop: theme.spacing.sm,
+      marginHorizontal: theme.spacing.sm,
     },
     card: {
       top: 0,
